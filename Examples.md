@@ -176,3 +176,66 @@ $preview_url = $service->retrievePreviewVoucherPng(11, 'FrankingZone', 255);
 …would get you a link to the following image:
 
 ![A preview stamp](https://i.imgur.com/oZ9EFKw.png)
+
+## Buying actual stamps
+As to be expected, this is the most complicated example. There are many different options available. To get a full overview of which options you can use, what to input to them and which ones are optional, please refer to the documentation supplied by DPAG.
+
+As usual, the only difference between `checkoutShoppingCartPdf()` and `checkoutShoppingCartPng()` is the additional `page_format_id` argument the PDF function takes.  
+The following example should demonstrate most options that are available. Please note that running this function will actually deduct money from your Portokasse account.
+
+```php
+$sender = new \baltpeter\Internetmarke\NamedAddress(
+    new \baltpeter\Internetmarke\Name(null, new \baltpeter\Internetmarke\CompanyName('Company', new \baltpeter\Internetmarke\PersonName('Salutation', 'Title', 'First', 'Last'))),
+    new \baltpeter\Internetmarke\Address('Additional', 'Street', 'House No', 'ZIP', 'City', 'Country')
+);
+$receiver = new \baltpeter\Internetmarke\NamedAddress(
+    new \baltpeter\Internetmarke\Name(new \baltpeter\Internetmarke\PersonName('Salutation', 'Title', 'First', 'Last'), null),
+    new \baltpeter\Internetmarke\Address('Additional', 'Street', 'House No', 'ZIP', 'City', 'Country')
+);
+$address_binding = new \baltpeter\Internetmarke\AddressBinding($sender, $receiver);
+
+$order_item = new \baltpeter\Internetmarke\OrderItem(21, null, $address_binding, new \baltpeter\Internetmarke\Position(1, 1, 1), 'AddressZone');
+$stamp = $service->checkoutShoppingCartPdf('secretusertoken', 1, array($order_item), 145, '12345678', null, true, 2);
+```
+
+After running this, `$stamp` will be an object similar to this:
+
+```php
+object(stdClass)#20 (4) {
+  ["link"]=>
+  string(115) "https://internetmarke.deutschepost.de/PcfExtensionWeb/document?keyphase=0&data=abcdefghijklmonpqrstuvwxyz"
+  ["manifestLink"]=>
+  string(111) "https://internetmarke.deutschepost.de/PcfExtensionWeb/document?keyphase=0&data=31415926535897932384626433"
+  ["walletBallance"]=>
+  int(236510)
+  ["shoppingCart"]=>
+  object(stdClass)#21 (2) {
+    ["shopOrderId"]=>
+    string(8) "12345678"
+    ["voucherList"]=>
+    object(stdClass)#22 (1) {
+      ["voucher"]=>
+      array(1) {
+        [0]=>
+        object(stdClass)#23 (1) {
+          ["voucherId"]=>
+          string(20) "A0011E78E1000001234D"
+        }
+      }
+    }
+  }
+}
+```
+
+Meanwhile, the generated stamp will look something like this:
+
+![The generated stamp](https://i.imgur.com/bF7dl4Y.png)
+
+## Getting a previous order
+You can retrieve the data (including the URL to the stamp) from a previous order if you have the order ID. You will also need a token for the user.
+
+```php
+$order = $service->retrieveOrder('secretusertoken', '12345678');
+```
+
+The result will be the same data as returned by the `checkoutShoppingCart(Pdf|Png)()` function.
