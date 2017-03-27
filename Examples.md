@@ -151,8 +151,8 @@ array(359) {
 }
 ```
 
-Similarly, user's can also have their own private gallery, which can be accessed by running the `retrievePrivateGallery()` function.  
-Once again, you need a `userToken` from the `authenticateUser` function:
+Similarly, users can also have their own private gallery, which can be accessed by running the `retrievePrivateGallery()` function.  
+Once again, you need a `userToken` from the `authenticateUser()` function:
 
 ```php
 $private_gallery = $service->retrievePrivateGallery('secretkey');
@@ -165,7 +165,7 @@ The function `retrievePreviewVoucherPng()` takes the following parameters:
 
 * `$product_code`: A product code for the type of stamp (a list of products is only available via the separate ProdWS service)
 * `$voucher_layout`: The layout of the stamp (possible values: 'FrankingZone' and 'AddressZone')
-* `$image_id` (optional): An image ID to include in the stamp (gotten from `retrievePublicGallery` or `retrievePrivateGallery`)
+* `$image_id` (optional): An image ID to include in the stamp (gotten from `retrievePublicGallery()` or `retrievePrivateGallery()`)
 
 Running:
 
