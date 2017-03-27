@@ -157,3 +157,22 @@ Once again, you need a `userToken` from the `authenticateUser` function:
 ```php
 $private_gallery = $service->retrievePrivateGallery('secretkey');
 ```
+
+## Fetching a preview stamp
+You can request (invalid) preview stamps for free. The functions for PDF and PNG are very similar, the only difference is that `retrievePreviewVoucherPdf()` requires the page format ID as an additional parameter. In this example, we will be generating PNG previews.
+
+The function `retrievePreviewVoucherPng()` takes the following parameters:
+
+* `$product_code`: A product code for the type of stamp (a list of products is only available via the separate ProdWS service)
+* `$voucher_layout`: The layout of the stamp (possible values: 'FrankingZone' and 'AddressZone')
+* `$image_id` (optional): An image ID to include in the stamp (gotten from `retrievePublicGallery` or `retrievePrivateGallery`)
+
+Running:
+
+```php
+$preview_url = $service->retrievePreviewVoucherPng(11, 'FrankingZone', 255);
+```
+
+…would get you a link to the following image:
+
+![A preview stamp](https://i.imgur.com/oZ9EFKw.png)
