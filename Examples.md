@@ -183,6 +183,8 @@ As to be expected, this is the most complicated example. There are many differen
 As usual, the only difference between `checkoutShoppingCartPdf()` and `checkoutShoppingCartPng()` is the additional `page_format_id` argument the PDF function takes.  
 The following example should demonstrate most options that are available. Please note that running this function will actually deduct money from your Portokasse account.
 
+**Note:** The `$shop_order_id` passed to `checkoutShoppingCartPdf()` (`'12345678'` in this example) has to be unique. Unless you absolutely need to, it is therefore not recommended to generate that yourself. Instead, either pass `null` or generate a value beforehand as explained under [_Generating a shop order ID_](#generating-a-shop-order-id).
+
 ```php
 $sender = new \baltpeter\Internetmarke\NamedAddress(
     new \baltpeter\Internetmarke\Name(null, new \baltpeter\Internetmarke\CompanyName('Company', new \baltpeter\Internetmarke\PersonName('Salutation', 'Title', 'First', 'Last'))),
