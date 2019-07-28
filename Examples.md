@@ -241,3 +241,38 @@ $order = $service->retrieveOrder('secretusertoken', '12345678');
 ```
 
 The result will be the same data as returned by the `checkoutShoppingCart(Pdf|Png)()` function.
+
+## Charging the Portokasse
+
+You can also charge the Portokasse from your own application. We will create an HTML form that submits to the page where you can top-up the Portokasse. Thanks to @iwasherefirst2 for implementing this feature!
+
+First, create an instance of the `PortokasseCharge` helper class. `$success_url` and `$cancel_url` are the URLs where the user will be redirected when the payment is done or cancelled respectively.  
+The `$balance` is the amount of money (in euro cents) that should be on the Portokasse **after** the payment. So for example, if there is currently 5.00&nbsp;€ on the Portokasse and we submit a balance of `2500`, we will be asked to pay 20.00&nbsp;€. Note that there is a minimum amount of 10.00 €.
+
+```php
+$success_url = 'https://mydomain.tld/success.php';
+$cancel_url = 'https://mydomain.tld/cancel.php';
+$balance = 1000;
+$pc = new \baltpeter\Internetmarke\PortokasseCharge($partner_info, $user_token, $success_url, $cancel_url, $balance);
+```
+
+Using this helper, we can then create the form.
+
+```php
+<form method="POST" action="https://portokasse.deutschepost.de/portokasse/marketplace/enter-app-payment">
+    <input type="hidden" name="PARTNER_ID" value="<?php echo $partner_info->getPartnerId(); ?>">
+    <input type="hidden" name="PARTNER_SIGNATURE" value="<?php echo $pc->getSignature(); ?>">
+    <input type="hidden" name="REQUEST_TIMESTAMP" value="<?php echo $pc->getRequestTimestamp(); ?>">
+    <input type="hidden" name="KEY_PHASE" value="<?php echo $partner_info->getKeyPhase(); ?>">
+    <input type="hidden" name="SUCCESS_URL" value="<?php echo $pc->getSuccessUrl(); ?>">
+    <input type="hidden" name="CANCEL_URL" value="<?php echo $pc->getCancelUrl(); ?>">
+    <input type="hidden" name="USER_TOKEN" value="<?php echo $pc->getUserToken(); ?>">
+    <input type="hidden" name="BALANCE" value="<?php echo $pc->getBalance(); ?>">
+    <input type="submit">
+</form>
+```
+
+Upon submitting, the user will be redirected to a page where they can submit the payment. Afterwards, they will either be redirected to the `$success_url` or `$cancel_url`.  
+**Note:** The request included the secret user token, so this form should **not** be exposed to end users.
+
+![](https://i.imgur.com/tV3UKvt.png)
